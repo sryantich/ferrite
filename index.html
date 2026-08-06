@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferrite — the vault that never phones home</title>
+<meta name="description" content="Ferrite is a local-first password vault. One encrypted file on your machine. No accounts, no servers, nothing to breach but your own front door.">
+<meta name="theme-color" content="#E9E7E1">
+<meta property="og:title" content="Ferrite — the vault that never phones home">
+<meta property="og:description" content="A local-first password vault. One encrypted file, engineered like it matters.">
+<!-- self-hosted font subsets (LCP: no third-party render-blocking request) -->
+<link rel="preload" href="fonts/big-shoulders-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<aside class="rail" aria-label="Document metadata">
+  <p class="rail-brand">FERRITE</p>
+  <dl class="rail-meta">
+    <div><dt>DOC</dt><dd>FER-2026-08</dd></div>
+    <div><dt>REV</dt><dd>1.0 — certificate of custody</dd></div>
+    <div><dt>DIAL</dt><dd><span id="railDeg" aria-hidden="true">000°</span></dd></div>
+  </dl>
+  <p class="rail-checksum" aria-hidden="true">b3:9f41…c2ae — page checksum motif</p>
+</aside>
+
+<header class="masthead">
+  <p class="mast-brand"><span class="mast-mark" aria-hidden="true"></span>FERRITE</p>
+  <nav aria-label="Primary">
+    <a href="#mechanism">Specification</a>
+    <a class="mast-cta" href="#get">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ===================== HERO / THE DIAL ===================== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-dial">
+      <svg id="dial" viewBox="0 0 320 320" role="img"
+           aria-label="A machined combination dial. On page load it turns through its combination and the bolt opens.">
+        <!-- bezel -->
+        <circle cx="160" cy="160" r="152" class="dial-bezel"/>
+        <circle cx="160" cy="160" r="140" class="dial-face"/>
+        <!-- rotor: ticks + numbers rotate as one -->
+        <g id="dialRotor">
+          <!-- rotate(180): parks the dasharray seam under the index pointer at 12
+               o'clock, where a heavier mark reads as the engraved index. -->
+          <circle cx="160" cy="160" r="128" class="tick-minor" pathLength="600"
+                  transform="rotate(180 160 160)" stroke-dashoffset="0.45"/>
+          <circle cx="160" cy="160" r="128" class="tick-major" pathLength="600"
+                  transform="rotate(180 160 160)" stroke-dashoffset="0.7"/>
+          <g class="dial-numbers" aria-hidden="true">
+            <text x="160" y="52">0</text>
+            <text x="160" y="52"  transform="rotate(36 160 160)">10</text>
+            <text x="160" y="52"  transform="rotate(72 160 160)">20</text>
+            <text x="160" y="52"  transform="rotate(108 160 160)">30</text>
+            <text x="160" y="52"  transform="rotate(144 160 160)">40</text>
+            <text x="160" y="52"  transform="rotate(180 160 160)">50</text>
+            <text x="160" y="52"  transform="rotate(216 160 160)">60</text>
+            <text x="160" y="52"  transform="rotate(252 160 160)">70</text>
+            <text x="160" y="52"  transform="rotate(288 160 160)">80</text>
+            <text x="160" y="52"  transform="rotate(324 160 160)">90</text>
+          </g>
+        </g>
+        <!-- fixed pointer + spindle -->
+        <path d="M160 14 l-7 14 h14 z" class="dial-pointer"/>
+        <circle cx="160" cy="160" r="34" class="dial-cap"/>
+        <rect x="126" y="156" width="68" height="8" rx="2" class="dial-handle"/>
+        <text x="160" y="204" class="dial-serial" aria-hidden="true">FER-1</text>
+      </svg>
+    </div>
+
+    <div class="hero-doc">
+      <p class="eyebrow" data-reveal="meta">Certificate of custody · single-file vault</p>
+      <h1 id="hero-title" class="display">
+        <span class="line"><span>The vault that</span></span>
+        <span class="line"><span>never phones home.</span></span>
+      </h1>
+      <div class="bolt-rail" aria-hidden="true"><div class="bolt" id="bolt"></div></div>
+      <p class="lede" data-reveal="text">
+        Ferrite keeps every secret in one encrypted file on your machine.
+        No accounts. No servers. Nothing to breach but your own front door.
+      </p>
+      <div class="cta-row" data-reveal="meta">
+        <a class="btn" href="#get">Download for macOS, Linux &amp; Windows</a>
+        <a class="btn-quiet" href="#mechanism">Read the specification</a>
+      </div>
+      <p class="spec-line" data-reveal="meta">FER-1 vault format · XChaCha20-Poly1305 · Argon2id · open core</p>
+    </div>
+  </section>
+
+  <!-- ===================== FER-A MECHANISM ===================== -->
+  <section class="doc-section" id="mechanism" aria-labelledby="t-mech">
+    <header class="section-head" data-reveal="line">
+      <p class="section-code">FER-A</p>
+      <h2 id="t-mech" class="section-title">Mechanism</h2>
+    </header>
+    <dl class="spec-table">
+      <div class="spec-row" data-reveal="row">
+        <dt>Vault format</dt>
+        <dd><strong>One portable file.</strong> Your entire vault is a single
+        <code>.frt</code> file. Copy it, back it up, put it in a drawer. It opens
+        anywhere Ferrite runs.</dd>
+      </div>
+      <div class="spec-row" data-reveal="row">
+        <dt>Cipher</dt>
+        <dd><strong>XChaCha20-Poly1305.</strong> Authenticated encryption over the
+        whole vault. Tampering doesn't corrupt quietly — it fails loudly.</dd>
+      </div>
+      <div class="spec-row" data-reveal="row">
+        <dt>Key derivation</dt>
+        <dd><strong>Argon2id, 512 MiB, t = 4.</strong> Tuned so a stolen file costs an
+        attacker hardware, electricity, and years — not an afternoon.</dd>
+      </div>
+      <div class="spec-row" data-reveal="row">
+        <dt>Opening</dt>
+        <dd><strong>Passphrase, plus a hardware key if you carry one.</strong>
+        Keys are derived in memory, used, and erased. They are never written to disk.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- ===================== FER-B CUSTODY ===================== -->
+  <section class="doc-section" aria-labelledby="t-cust">
+    <header class="section-head" data-reveal="line">
+      <p class="section-code">FER-B</p>
+      <h2 id="t-cust" class="section-title">Custody</h2>
+    </header>
+    <div class="custody">
+      <svg class="custody-path" viewBox="0 0 560 120" role="img"
+           aria-label="Custody diagram: your machine holds the vault file. The path ends there — no third party.">
+        <g class="node">
+          <rect x="8" y="30" width="150" height="60" rx="2"/>
+          <text x="83" y="56">YOUR MACHINE</text>
+          <text x="83" y="74" class="node-sub">keys live &amp; die here</text>
+        </g>
+        <line x1="158" y1="60" x2="238" y2="60" class="path-line"/>
+        <g class="node">
+          <rect x="238" y="30" width="150" height="60" rx="2"/>
+          <text x="313" y="56">FERRITE.FRT</text>
+          <text x="313" y="74" class="node-sub">one encrypted file</text>
+        </g>
+        <line x1="388" y1="60" x2="468" y2="60" class="path-line path-cut"/>
+        <g class="node node-null">
+          <rect x="468" y="30" width="84" height="60" rx="2"/>
+          <text x="510" y="66" class="node-null-mark">∅</text>
+        </g>
+      </svg>
+      <div class="custody-copy" data-reveal="text">
+        <p><strong>There is no Ferrite cloud. There is no Ferrite account.</strong></p>
+        <p>The custody chain ends at your disk. We can't read your vault, reset your
+        passphrase, or hand your secrets to anyone — we never have them. Losing your
+        passphrase means losing the vault. That's not a flaw. That's the contract.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FER-C SYNC ===================== -->
+  <section class="doc-section" aria-labelledby="t-sync">
+    <header class="section-head" data-reveal="line">
+      <p class="section-code">FER-C</p>
+      <h2 id="t-sync" class="section-title">Sync, if you want it</h2>
+    </header>
+    <div class="prose" data-reveal="text">
+      <p><strong>Sync is a file copy, not a service.</strong> A Ferrite vault syncs
+      with anything that moves files: Syncthing, iCloud Drive, a USB stick,
+      <code>rsync</code> at 2 a.m. The file is already encrypted — the transport
+      doesn't need to be trusted.</p>
+      <p>Prefer hands-off? <strong>Ferrite Relay</strong> passes encrypted blobs
+      between your devices and stores nothing it can read. Zero knowledge,
+      zero retention, and off by default.</p>
+    </div>
+  </section>
+
+  <!-- ===================== FER-D PROOF ===================== -->
+  <section class="doc-section" aria-labelledby="t-proof">
+    <header class="section-head" data-reveal="line">
+      <p class="section-code">FER-D</p>
+      <h2 id="t-proof" class="section-title">Proof, not promises</h2>
+    </header>
+    <div class="prose" data-reveal="text">
+      <p>Every change to your vault is appended to a <strong>signed ledger</strong>.
+      If an entry was edited, added, or exported, the ledger says so — and the
+      signatures prove nobody rewrote history.</p>
+    </div>
+    <figure class="ledger" data-reveal="row">
+      <figcaption class="ledger-cap">ferrite audit — last three entries</figcaption>
+      <pre><code>$ ferrite audit --tail 3
+0142  2026-08-03 21:14:07  edit    github.com/token        sig ✓ ed25519:7fd2…
+0143  2026-08-04 09:31:52  add     postgres/staging        sig ✓ ed25519:7fd2…
+0144  2026-08-05 08:02:19  export  --redacted --to stdout  sig ✓ ed25519:7fd2…
+ledger intact · 144 entries · head b3:9f41…c2ae</code></pre>
+    </figure>
+  </section>
+
+  <!-- ===================== CERTIFICATE / GET ===================== -->
+  <section class="cert" id="get" aria-labelledby="t-get">
+    <svg class="stamp" viewBox="0 0 160 160" aria-hidden="true">
+      <circle cx="80" cy="80" r="74" class="stamp-ring"/>
+      <circle cx="80" cy="80" r="56" class="stamp-ring stamp-ring-inner"/>
+      <path id="stampArc" d="M80 18 a62 62 0 1 1 -0.01 0" fill="none"/>
+      <text class="stamp-text"><textPath href="#stampArc" startOffset="0">
+        CUSTODY CERTIFIED · FER-A · FER-B · FER-C · FER-D ·
+      </textPath></text>
+      <text x="80" y="88" class="stamp-center">FER-1</text>
+    </svg>
+    <div class="cert-doc">
+      <h2 id="t-get" class="display cert-title">Take custody.</h2>
+      <p class="lede">Your secrets have been someone else's database for long enough.</p>
+      <div class="cta-row">
+        <a class="btn" href="#get" aria-disabled="true">Download Ferrite 1.0</a>
+        <a class="btn-quiet" href="#mechanism">Verify the spec first</a>
+      </div>
+      <p class="spec-line">Free during beta · open core (MIT) · 4.1 MB, no installer daemons</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <p>FER-2026-08 · Ferrite is a fictional product, built as a showcase for
+  <strong>The Anti-Slop Stack</strong>.</p>
+  <p class="colophon-mono">Set in Big Shoulders, Archivo &amp; IBM Plex Mono ·
+  no trackers, no cookies · dial opened <span id="visits" aria-hidden="true">—</span>°
+  of scroll</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<script src="main.js" defer></script>
+</body>
+</html>
